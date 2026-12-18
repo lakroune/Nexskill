@@ -29,3 +29,6 @@ Thumbs.db
 .env.*
 !.env.example
 .history/
+
+# Local API test frontend
+/test-frontend/
