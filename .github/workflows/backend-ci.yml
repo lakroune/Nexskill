@@ -105,7 +105,7 @@ jobs:
   docker-publish:
     name: Build and publish Docker image
     needs: package
-    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop')
+    if: github.event_name == 'push' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/develop' || github.ref == 'refs/heads/backend')
     runs-on: ubuntu-latest
 
     steps:
@@ -130,6 +130,7 @@ jobs:
             type=sha
             type=raw,value=latest,enable=${{ github.ref == 'refs/heads/main' }}
             type=raw,value=develop,enable=${{ github.ref == 'refs/heads/develop' }}
+            type=raw,value=backend,enable=${{ github.ref == 'refs/heads/backend' }}
 
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
