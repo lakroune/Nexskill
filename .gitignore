@@ -1,8 +1,10 @@
 # Maven
 target/
 
-# GitHub/Codex generated metadata
-.github/
+# GitHub/Codex generated metadata, except tracked Actions workflows
+.github/*
+!.github/workflows/
+!.github/workflows/**
 
 # IntelliJ IDEA
 .idea/
@@ -23,6 +25,9 @@ target/
 Thumbs.db
 
 .history/
+
+# Local API test frontend
+/test-frontend/
 # Logs and temporary files
 *.log
 *.tmp
