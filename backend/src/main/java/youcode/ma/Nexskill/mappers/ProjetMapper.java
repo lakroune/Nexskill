@@ -34,6 +34,9 @@ public final class ProjetMapper {
         );
         projet.setFormateur(formateur);
         projet.setCahierDesCharges(cahierDesCharges);
+        if (cahierDesCharges != null) {
+            cahierDesCharges.setProjet(projet);
+        }
         projet.setPromotions(promotions);
         projet.setCompetences(competences);
         return projet;
