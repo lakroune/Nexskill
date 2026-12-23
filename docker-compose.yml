@@ -1,8 +1,10 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: nexskill-postgres
+    container_name: nexskill
     restart: unless-stopped
+    env_file:
+      - .env
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-nexskill}
       POSTGRES_USER: ${POSTGRES_USER:-ismail}
