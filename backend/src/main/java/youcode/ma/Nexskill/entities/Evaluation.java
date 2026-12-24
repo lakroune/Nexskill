@@ -50,8 +50,8 @@ public class Evaluation {
     @OneToOne(mappedBy = "evaluation")
     private SessionEvaluation sessionEvaluation;
 
-    @ManyToOne
-    @JoinColumn(name = "formateur_id")
+    @ManyToOne(optional = false)
+    @JoinColumn(name = "formateur_id", nullable = false)
     private Formateur formateur;
 
     public Evaluation(

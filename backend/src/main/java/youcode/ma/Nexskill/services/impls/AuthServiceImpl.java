@@ -24,12 +24,16 @@ import youcode.ma.Nexskill.dto.responses.ResendVerificationResponse;
 import youcode.ma.Nexskill.dto.responses.ValidateTokenResponse;
 import youcode.ma.Nexskill.dto.responses.UtilisateurResponse;
 import youcode.ma.Nexskill.entities.Utilisateur;
+import youcode.ma.Nexskill.entities.RefreshToken;
 import youcode.ma.Nexskill.mappers.UtilisateurMapper;
 import youcode.ma.Nexskill.repositories.UtilisateurRepository;
+import youcode.ma.Nexskill.repositories.RefreshTokenRepository;
 import youcode.ma.Nexskill.services.AuthService;
 import youcode.ma.Nexskill.security.JwtService;
 import youcode.ma.Nexskill.exceptions.BadRequestException;
 
+import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.List;
 
 @Service
@@ -40,6 +44,7 @@ public class AuthServiceImpl implements AuthService {
     private final UtilisateurRepository utilisateurRepository;
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
+    private final RefreshTokenRepository refreshTokenRepository;
 
     @Override
     public LoginResponse login(LoginRequest request) {
@@ -53,10 +58,18 @@ public class AuthServiceImpl implements AuthService {
                 ));
 
         UtilisateurResponse utilisateurResponse = UtilisateurMapper.toResponse(utilisateur);
+        String rawRefreshToken = jwtService.generateRefreshToken(authentication);
+        var refreshJwt = jwtService.decode(rawRefreshToken);
+        refreshTokenRepository.save(new RefreshToken(
+                jwtService.hashToken(rawRefreshToken),
+                utilisateur,
+                LocalDateTime.ofInstant(refreshJwt.getExpiresAt(), ZoneId.systemDefault())
+        ));
+
         return new LoginResponse(
                 utilisateurResponse,
                 jwtService.generateToken(authentication),
-                jwtService.generateRefreshToken(authentication)
+                rawRefreshToken
         );
     }
 
@@ -72,8 +85,18 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public RefreshTokenResponse refreshToken(RefreshTokenRequest request) {
         try {
-            var jwt = jwtService.decode(request.getRefreshToken());
+            String rawRefreshToken = request.getRefreshToken();
+            var jwt = jwtService.decode(rawRefreshToken);
             if (!"refresh".equals(jwt.getClaimAsString("type"))) {
+                throw new BadRequestException("Invalid refresh token");
+            }
+
+            RefreshToken storedRefreshToken = refreshTokenRepository
+                    .findByTokenHashAndRevokedFalse(jwtService.hashToken(rawRefreshToken))
+                    .orElseThrow(() -> new BadRequestException("Refresh token revoked or not found"));
+
+            if (storedRefreshToken.isExpired()
+                    || !storedRefreshToken.getUtilisateur().getEmail().equals(jwt.getSubject())) {
                 throw new BadRequestException("Invalid refresh token");
             }
 
@@ -156,6 +179,23 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public LogoutResponse logout(String authorization) {
+        if (authorization == null || !authorization.startsWith("Bearer ")) {
+            throw new BadRequestException("Authorization Bearer token is required");
+        }
+
+        try {
+            var jwt = jwtService.decode(authorization.substring(7));
+            if (!"access".equals(jwt.getClaimAsString("type"))) {
+                throw new BadRequestException("Only access tokens can be used for logout");
+            }
+            var activeRefreshTokens = refreshTokenRepository
+                    .findByUtilisateurEmailAndRevokedFalse(jwt.getSubject());
+            activeRefreshTokens.forEach(refreshToken -> refreshToken.setRevoked(true));
+            refreshTokenRepository.saveAll(activeRefreshTokens);
+        } catch (RuntimeException exception) {
+            throw new BadRequestException("Invalid or expired access token");
+        }
+
         if (authorization == null || !authorization.startsWith("Bearer ")) {
             throw new BadRequestException("Authorization Bearer token is required");
         }

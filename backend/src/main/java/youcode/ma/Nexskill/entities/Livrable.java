@@ -40,6 +40,7 @@ public class Livrable {
     private StatutLivrable statut;
 
     @ManyToOne(optional = false)
+    @JoinColumn(name = "apprenant_id", nullable = false)
     private Apprenant apprenant;
 
     @ManyToOne(optional = false)
