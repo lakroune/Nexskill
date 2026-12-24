@@ -53,10 +53,7 @@ public class Projet {
     @Enumerated(EnumType.STRING)
     private StatutProjet statut;
 
-    @ManyToOne(
-            optional = false,
-            cascade = {CascadeType.PERSIST, CascadeType.MERGE}
-    )
+    @ManyToOne(optional = false)
     @JoinColumn(name = "formateur_id", nullable = false)
     private Formateur formateur;
 
