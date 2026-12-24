@@ -3,7 +3,6 @@ FROM maven:3.9-eclipse-temurin-17 AS builder
 WORKDIR /workspace
 
 COPY pom.xml .
-RUN mvn --batch-mode --no-transfer-progress dependency:go-offline
 
 COPY src ./src
 RUN mvn --batch-mode --no-transfer-progress package -DskipTests
