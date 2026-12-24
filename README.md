@@ -1,60 +1,44 @@
 <p align="center">
-  <img src="logos/nexskill-anime-v4.svg" alt="Nexskill logo" width="120">
+  <img src="logos/nexskill-anime-v4.svg" alt="Nexskill logo" width="220">
 </p>
 
-# Nexskill
 
 > Analyse. Évalue. Accompagne.
 
-Plateforme intelligente d'évaluation et de suivi des compétences techniques des apprenants.
+Nexskill est une plateforme intelligente destinée à l’évaluation et au suivi des compétences techniques des apprenants.
 
-## Contexte du projet
+## Présentation
 
-Dans les formations en développement informatique, l'évaluation des projets nécessite une analyse du code source, une vérification des fonctionnalités et une validation des compétences acquises. Ces tâches peuvent demander beaucoup de temps aux formateurs.
+Nexskill aide les formateurs à centraliser les projets, les cahiers des charges, les livrables et les évaluations. La plateforme peut également analyser les repositories GitHub et générer des questions techniques contextualisées.
 
-Nexskill est un projet Fil Rouge visant à faciliter ce processus grâce à l'intelligence artificielle, tout en conservant le formateur comme responsable de la validation finale.
+L’intelligence artificielle fournit une aide à l’évaluation, mais la validation finale reste sous la responsabilité du formateur.
 
-## Objectifs
-
-- Centraliser la gestion des projets et des livrables.
-- Analyser les repositories GitHub des apprenants.
-- Comparer les fonctionnalités implémentées avec le cahier des charges.
-- Générer des questions personnalisées à partir du code source.
-- Proposer des mises en situation techniques adaptées aux compétences évaluées.
-- Faciliter le suivi pédagogique et la prise de décision du formateur.
-
-## Fonctionnalités prévues
+## Fonctionnalités principales
 
 ### Formateur
 
-- Gérer les promotions et suivre les apprenants.
 - Créer et publier des projets.
-- Ajouter les cahiers des charges et définir les exigences.
+- Ajouter les cahiers des charges et les exigences.
 - Définir les compétences à évaluer.
-- Consulter les livrables et les rapports d'analyse.
-- Consulter les réponses et les solutions des apprenants.
+- Consulter les livrables et les rapports d’analyse.
 - Valider les évaluations et ajouter des commentaires.
-- Accéder à un tableau de bord de suivi pédagogique.
+- Suivre les apprenants depuis un tableau de bord.
 
 ### Apprenant
 
-- Consulter les projets de sa promotion et leurs cahiers des charges.
-- Soumettre un livrable via un lien GitHub.
-- Participer à une session d'évaluation personnalisée.
-- Répondre aux questions générées à partir de son code.
-- Résoudre une mise en situation technique.
-- Consulter ses résultats et les commentaires disponibles.
+- Consulter les projets de sa promotion.
+- Soumettre un livrable avec un lien GitHub.
+- Participer à une session d’évaluation personnalisée.
+- Répondre aux questions générées à partir du code.
+- Consulter ses résultats et les commentaires.
 
 ### Intelligence artificielle
 
 - Analyser la structure et le contenu du code source.
+- Comparer les fonctionnalités avec le cahier des charges.
 - Identifier les fonctionnalités présentes, partielles ou manquantes.
-- Fournir des justifications et des références au code analysé.
 - Générer des questions techniques contextualisées.
-- Générer des exercices de conception ou de programmation.
-- Proposer une évaluation et un feedback pédagogique.
-
-Les résultats de l'IA constituent une aide à l'évaluation et ne garantissent pas à eux seuls le bon fonctionnement du logiciel. La validation finale reste sous la responsabilité du formateur.
+- Proposer des exercices et un feedback pédagogique.
 
 ## Workflow
 
@@ -69,81 +53,68 @@ flowchart TD
     G --> H[Validation par le formateur]
 ```
 
-## Technologies envisagées
+## Architecture du projet
+
+```text
+Nexskill/
+├── backend/              # API Spring Boot et base de données
+│   ├── src/
+│   ├── Dockerfile
+│   ├── docker-compose.yml
+│   └── README.md
+├── conception/           # Documents de conception et diagrammes
+├── logos/                # Logos du projet
+└── README.md             # Documentation générale
+```
+
+## Technologies
 
 | Technologie | Utilisation |
 |---|---|
-| Java 21 | Langage backend |
-| Spring Boot | Développement de l'API REST |
+| Java 17 | Langage backend |
+| Spring Boot | API REST |
 | Spring Data JPA / Hibernate | Persistance des données |
 | PostgreSQL | Base de données |
 | Spring Security / JWT | Authentification et autorisation |
-| Spring AI | Intégration d'un modèle d'intelligence artificielle |
-| JGit | Accès aux repositories Git |
-| Liquibase | Migrations de base de données |
+| Spring AI | Intégration avec un modèle IA |
 | MapStruct | Mapping entre entités et DTOs |
 | Lombok | Réduction du code répétitif |
-| Swagger / OpenAPI | Documentation de l'API |
-| JUnit / Mockito | Tests unitaires |
-| Maven | Gestion des dépendances et du build |
-| React ou Angular | Interface frontend (choix à confirmer) |
+| Springdoc OpenAPI | Documentation Swagger |
+| Maven | Build et gestion des dépendances |
+| Docker Compose | Exécution de l’application et de PostgreSQL |
 | Git / GitHub | Gestion du code source |
-| Lucidchart | Modélisation UML |
 
-## Architecture prévue
+## Démarrage rapide
 
-Le backend repose sur une architecture en couches, séparant la présentation, la logique métier et la persistance des données.
+Le backend contient sa propre documentation d’installation :
 
-```text
-src/main/java/ma/youcode/skillcheck/
-├── config/
-├── controllers/
-├── dtos/
-│   ├── requests/
-│   └── responses/
-├── entities/
-├── enums/
-├── exceptions/
-├── mappers/
-├── repositories/
-├── security/
-├── services/
-│   └── impl/
-└── integrations/
-    ├── ai/
-    └── github/
+➡️ [Lire la documentation backend](backend/README.md)
+
+Pour lancer rapidement l’application avec Docker :
+
+```powershell
+cd backend
+docker compose up --build
 ```
+
+Après le démarrage :
+
+- API : `http://localhost:8080`
+- Swagger UI : `http://localhost:8080/swagger-ui/index.html`
+- PostgreSQL : `localhost:5432`
 
 ## Sécurité
 
-- Contrôle des accès selon les rôles Formateur et Apprenant.
-- Protection des identifiants et des clés API via des variables d'environnement.
-- Accès uniquement aux repositories autorisés.
-- Traitement du code source comme une donnée non fiable, sans exécution directe sur le serveur principal.
-- Protection des données personnelles et des résultats d'évaluation.
-
-## Installation (prévue)
-
-Prérequis : Java 21, PostgreSQL, Git, Maven ou Maven Wrapper et une clé API du fournisseur IA choisi.
-
-Après initialisation du backend, configurer la connexion PostgreSQL et la clé API dans les variables d'environnement, puis lancer l'application :
-
-```bash
-./mvnw spring-boot:run
-```
-
-Sous Windows :
-
-```powershell
-.\mvnw.cmd spring-boot:run
-```
+- Les secrets et les mots de passe doivent être définis dans `.env`.
+- Le fichier `.env` ne doit jamais être ajouté à GitHub.
+- Les accès sont protégés par Spring Security et JWT.
+- Le code source analysé doit être considéré comme une donnée non fiable.
+- La clé API IA ne doit pas être écrite directement dans le code source.
 
 ## État du projet
 
-Projet en phase de conception et d'initialisation. Les fonctionnalités et l'architecture décrites constituent la cible de développement et pourront évoluer.
+Le projet est en cours de développement. Les fonctionnalités, les endpoints et l’architecture peuvent encore évoluer.
 
 ## Auteur
 
 Projet Fil Rouge — Formation Développement Full Stack.
-
-
